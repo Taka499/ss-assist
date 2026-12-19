@@ -243,7 +243,7 @@ The `.github/workflows/pages.yml` workflow automatically:
 
 ### Auto-sync approval via Discord
 
-`auto-character.yml` runs every Wednesday. GitHub disables a public repository's schedules after 60 days without activity, so its `keep-alive` job re-enables the workflow on every run. GitHub does not document that this restarts the 60 days: if the Wednesday runs stop, enable the workflow again from the Actions tab.
+`auto-character.yml` runs every Wednesday. GitHub disables a public repository's schedules after 60 days without activity, so its `keep-alive` job re-enables the workflow on every run. That this restarts the 60 days is neither documented by GitHub nor proven: if the Wednesday runs stop, enable the workflow again from the Actions tab.
 
 When `auto-character.yml` opens or updates the `auto/sync-data` pull request, it sends a Nudge approval request to the maintainer's Discord describing the sync (with the new character's name and icon when there is one). Tapping Approve runs `.github/workflows/nudge-approved.yml`. It merges that exact commit into `develop`, promotes `develop` to `main` only if nothing else is unreleased, and dispatches `pages.yml`. The Discord message replaces the promotion pull request as the release checkpoint (per `_docs/adr/0001-one-tap-discord-approval-releases-to-production.md`). The handler is triggered by `repository_dispatch`, so it only runs once it is on `main`. `promote-to-main.yml` still covers pull requests merged by hand on GitHub.
 
