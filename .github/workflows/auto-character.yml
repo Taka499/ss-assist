@@ -211,14 +211,18 @@ jobs:
           image: ${{ needs.sync.outputs.image }}
 
   # GitHub disables a public repository's schedules after 60 days without activity, so every run
-  # re-enables this workflow (Taka499/nudge, docs/plans/EXECPLAN_NUDGE.md decision A31). It names
-  # only its own file: a workflow a person disabled does not run, so this never undoes that.
+  # re-enables this workflow, unless a person disabled it while the run was under way. GitHub does
+  # not document that this restarts the 60 days, so it is a likely prevention, not a proven one
+  # (Taka499/nudge, docs/plans/EXECPLAN_NUDGE.md decision A31).
   keep-alive:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       actions: write
     steps:
       - name: Re-enable this workflow
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --silent -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/auto-character.yml/enable"
+        run: |
+          state="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/auto-character.yml" --jq .state)"
+          if [ "$state" != disabled_manually ]; then gh api --silent -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/auto-character.yml/enable"; fi
